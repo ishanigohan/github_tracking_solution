@@ -1,0 +1,73 @@
+This file outlines the major implementation choices made during the project. The goal was to keep the solution production-ready, testable, and aligned with real engineering standards while still keeping the scope appropriate for a take-home assignment.
+
+1. Framework and Architecture
+- Selected Rails API mode for clarity, structure, and built-in JSON rendering.
+- Rails provides a strong separation of concerns useful for reviewers evaluating architecture.
+- Avoided creating unnecessary models or databases since persistence was not required.
+- Follows a clean folder structure: controllers → service layer → API client.
+
+2. HTTP Client – Faraday
+- Faraday chosen because it is lightweight, reliable, and easy to mock with RSpec.
+- All GitHub API communication is isolated in a GitHubClient class.
+- Prevents mixing network responsibilities with business logic.
+
+3. Service Layer for GitHub Activity Processing
+- All computation of event frequency, repo grouping, and ownership detection happens inside a dedicated service.
+- Ensures controllers stay minimal, handling only params and responses.
+- Makes the logic much easier to unit test.
+- Supports future upgrades like filtering, sorting, pagination, or caching.
+
+4. No Database Usage
+- The assignment does not require persistence; event data is processed entirely in memory.
+- Eliminates unnecessary setup for reviewers.
+- The architecture can accept a DB or Redis caching layer later without refactoring.
+
+5. Error Handling and Logging
+- Handles GitHub API concerns including:
+  - Timeouts
+  - Connection failures
+  - HTTP error responses
+- Service and API client return structured errors consumed by the controller.
+- Controller returns clear JSON error output.
+- Uses Rails.logger for consistent and production-friendly logging.
+
+6. Determining Repository Ownership
+- Ownership determined by checking if the repository full_name starts with "#{username}/".
+- Avoids extra GitHub API calls while meeting the acceptance criteria.
+- Any ambiguity is documented in questions.txt.
+
+7. Testing Approach
+- RSpec used for both service unit tests and controller request tests.
+- Faraday calls are fully stubbed to avoid hitting GitHubʼs live API.
+- Ensures stable, deterministic test runs.
+- Test coverage measured using SimpleCov.
+
+8. Rubocop (Rails Omakase)
+- Enforces clean, idiomatic Ruby code.
+- Ensures coding style remains consistent and reviewer-friendly.
+- Covers both Ruby and Rails-specific conventions.
+
+9. JSON-Only Output
+- The project only exposes API endpoints; no frontend/UI needed.
+- JSON ensures response consistency and simplifies validation.
+
+10. Extensibility Considerations
+- Current architecture can easily support:
+  - Caching (Redis / Rails.cache)
+  - GitHub private token authentication
+  - Pagination for large event lists
+  - Background processing using Sidekiq or ActiveJob
+  - Adding UI layers (React, Rails views)
+- No structural changes needed to expand capabilities.
+
+11. Alternative Approaches Considered
+- Sinatra for a more lightweight API-only framework.
+- Node.js backend for more ecosystem flexibility.
+- GitHub GraphQL API for richer queries.
+- Ultimately Rails was chosen because it fits the assignment, produces clean structure, and is reviewer-friendly.
+
+12. Developer Experience
+- Simple setup with minimal dependencies.
+- Predictable Rails API directory structure.
+- README guides developers through installation, configuration, and testing.
+

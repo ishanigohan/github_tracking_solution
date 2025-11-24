@@ -1,0 +1,7 @@
+Started GET "/api/v1/github/octocat/activity" for ::1 at 2025-11-24 12:36:46 +0000
+  [1m[36mActiveRecord::SchemaMigration Load (3.9ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='GithubActivity'*/[0m
+Processing by Api::V1::GithubController#activity as */*
+  Parameters: {"username"=>"octocat"}
+Completed 200 OK in 655ms (Views: 5.9ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+
+
