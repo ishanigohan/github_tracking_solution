@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>GitHub Activity Demo</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 32px; }
+      input { padding: 8px; font-size: 16px; }
+      button { padding: 8px 12px; }
+      .repo { border: 1px solid #ddd; padding: 12px; margin-top: 10px; border-radius: 6px; }
+      .badge { display:inline-block; padding:4px 8px; border-radius:12px; margin-right:6px; background:#eee; }
+    </style>
+  </head>
+  <body>
+    <h1>GitHub Activity Demo</h1>
+    <p>Enter a GitHub username and click Fetch (uses public API endpoint).</p>
+    <input id="username" placeholder="e.g. octocat" />
+    <button id="fetch">Fetch</button>
+    <div id="result"></div>
+
+    <script>
+      document.getElementById('fetch').addEventListener('click', async () => {
+        const user = document.getElementById('username').value.trim();
+        if (!user) return alert('Enter username');
+        document.getElementById('result').innerHTML = 'Loading...';
+        try {
+          const res = await fetch('/api/v1/github/' + encodeURIComponent(user) + '/activity');
+          const json = await res.json();
+          if (!res.ok) {
+            document.getElementById('result').innerHTML = '<pre>' + JSON.stringify(json, null, 2) + '</pre>';
+            return;
+          }
+          if (!Array.isArray(json)) {
+            document.getElementById('result').innerHTML = '<pre>' + JSON.stringify(json, null, 2) + '</pre>';
+            return;
+          }
+          const container = document.getElementById('result');
+          container.innerHTML = '';
+          if (json.length === 0) container.innerHTML = '<div>No recent activity found.</div>';
+          json.forEach(repo => {
+            const el = document.createElement('div');
+            el.className = 'repo';
+            el.innerHTML = '<strong>' + repo.repo + '</strong> ' +
+              (repo.owned ? '<span class="badge">Owned</span>' : '') +
+              '<div>Last seen: ' + (repo.last_seen_at || 'N/A') + '</div>' +
+              '<div>Top events: ' + repo.top_events.map(e => e.type + ' (' + e.count + ')').join(', ') + '</div>';
+            container.appendChild(el);
+          });
+        } catch (err) {
+          document.getElementById('result').innerHTML = 'Error: ' + err.message;
+        }
+      });
+    </script>
+  </body>
+</html>

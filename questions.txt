@@ -1,0 +1,90 @@
+These questions highlight areas that may require refactoring or clarification to ensure the project remains maintainable and compatible with future enhancements.
+
+1.  Definition of “recent” activity
+    -   GitHub’s Events API returns the last ~300 public events.
+    -   Should “recent” mean all returned events, or only events within
+        a time window (7 days, 30 days, etc.)?
+    -   Should the “recent” window be configurable?
+
+2.  Event type handling
+    -   GitHub exposes many event types (PushEvent, PullRequestEvent,
+        IssuesEvent, etc.).
+    -   Should we report raw GitHub event types, or categorize them into
+        user-friendly labels (commits, PRs, comments, merges)?
+    -   Should any event types be excluded?
+
+3.  Top 3 event types
+    -   Should we return only the event type names, or names with
+        counts?
+    -   If a repo has fewer than 3 event types, how should we format the
+        output?
+
+4.  Owned repositories
+    -   Is ownership determined only by repo.name == “username/repo”?
+    -   Should org-owned repos also count as “owned”?
+    -   Should we verify ownership with an extra API call?
+
+5.  Pagination behavior
+    -   Should we fetch only the first page or paginate until a limit?
+    -   If paginating, what is the max number of events to process?
+
+6.  API rate limits
+    -   Public GitHub API allows 60 req/hour (unauthenticated).
+    -   Should we support OAuth later?
+    -   How should the app behave when rate-limited?
+    -   Should we expose rate-limit status in the output?
+
+7.  Error handling
+    -   For invalid usernames (404), what error format should we return?
+    -   Should network/service errors be surfaced or normalized?
+    -   Retry strategy for 500-series errors?
+
+8.  Caching (Redis)
+    -   Should cache have TTL?
+    -   Should invalidation be time-based, manual, or event-driven?
+    -   Should caching be per-user or per-request?
+
+9.  Performance constraints
+    -   Max number of events we should process?
+    -   Should heavy processing be backgrounded?
+    -   Should processing time be capped?
+
+10. Output formatting / sorting
+
+    -   Exclude repos with zero meaningful events?
+    -   Include timestamps?
+    -   Include raw events for future UI?
+
+11. Extensibility / UI planning
+
+    -   Will output be used in a dashboard?
+    -   Should additional metadata (URLs, avatars) be included?
+    -   Should we version API responses?
+
+12. Database schema (if used)
+
+    -   Should JSONB event counts be normalized?
+    -   Should historical snapshots be stored?
+
+13. CI/CD expectations
+
+    -   Should frontend lint/test pipeline be added?
+    -   Should coverage enforcement be enabled?
+
+14. Docker / container strategy
+
+    -   Should we optimize for smaller images (multi‑stage)?
+    -   Separate dev vs prod builds?
+
+15. Security considerations
+
+    -   Should the service remain public?
+    -   Should we require API keys for external users?
+    -   Any concerns exposing raw GitHub responses?
+
+16. Additional implementation questions
+
+    -   Handling GitHub abuse rate limits?
+    -   Support GitHub Enterprise?
+    -   Multi-user batch requests?
+    -   Should we log and store error metrics?
